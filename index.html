@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator CBC - Crypto Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Consolas, "Courier New", monospace;
+      background: #07111f;
+      color: #d8e5f3;
+    }
+
+    body {
+      min-height: 100vh;
+      box-sizing: border-box;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 48px 20px;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(45, 212, 191, 0.13), transparent 24rem),
+        radial-gradient(circle at 90% 20%, rgba(56, 189, 248, 0.11), transparent 22rem),
+        linear-gradient(rgba(13, 148, 136, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(13, 148, 136, 0.055) 1px, transparent 1px);
+      background-size: auto, auto, 28px 28px, 28px 28px;
+    }
+
+    body::before {
+      content: "CBC TERMINAL  /  CRYPTO LAB";
+      display: block;
+      margin-bottom: 10px;
+      color: #38d9a9;
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-shadow: 0 0 14px rgba(56, 217, 169, 0.55);
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(14, 27, 45, 0.98), rgba(7, 17, 31, 0.98));
+      border: 1px solid rgba(94, 234, 212, 0.18);
+      border-radius: 14px;
+      padding: 32px;
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.48),
+        0 0 50px rgba(13, 148, 136, 0.08),
+        inset 0 1px rgba(255, 255, 255, 0.025);
+      backdrop-filter: blur(18px);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #2dd4bf, #38bdf8, #818cf8);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.5);
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #e5fff7;
+      font-size: clamp(24px, 4vw, 34px);
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid rgba(94, 234, 212, 0.12);
+      padding-bottom: 18px;
+      text-shadow: 0 0 22px rgba(94, 234, 212, 0.13);
+    }
+
+    h1::before {
+      content: "> ";
+      color: #38bdf8;
+    }
+
+    .student-info {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 0 0 18px;
+      padding: 14px;
+      border: 1px solid rgba(94, 234, 212, 0.14);
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.04);
+    }
+
+    .student-info div {
+      min-width: 0;
+      color: #dffaf4;
+      font-size: 14px;
+    }
+
+    .student-info strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #67e8f9;
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    p {
+      color: #9db3c7;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .grid + .grid {
+      margin-top: 14px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      font-weight: 700;
+      color: #8bd8f4;
+    }
+
+    input, select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px 14px;
+      border: 1px solid #31586a;
+      border-radius: 8px;
+      background: rgba(7, 17, 31, 0.82);
+      color: #72f1b8;
+      font-family: Consolas, monospace;
+      font-size: 16px;
+      outline: none;
+      transition: 180ms ease;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #38d9a9;
+      box-shadow: 0 0 0 3px rgba(56, 217, 169, 0.12), 0 8px 24px rgba(45, 212, 191, 0.08);
+      background: #091522;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      text-transform: uppercase;
+      transition: 180ms ease;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    #encrypt {
+      background: #2dd4bf;
+      color: #06231f;
+    }
+
+    #decrypt {
+      background: #38bdf8;
+      color: #08202e;
+    }
+
+    #reset {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #475569;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin-top: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(94, 234, 212, 0.12);
+      border-radius: 10px;
+    }
+
+    th, td {
+      border: 1px solid #29495b;
+      padding: 9px;
+      text-align: center;
+      font-family: Consolas, monospace;
+    }
+
+    th {
+      background: #102b3a;
+      color: #67e8f9;
+      border-top: 0;
+      border-left: 0;
+    }
+
+    th:last-child,
+    td:last-child {
+      border-right: 0;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(30, 64, 82, 0.25);
+    }
+
+    #message {
+      min-height: 24px;
+      color: #f87171;
+      font-weight: 700;
+    }
+
+    #result {
+      font-size: 20px;
+      font-weight: 700;
+      color: #72f1b8;
+      background: linear-gradient(135deg, rgba(7, 17, 31, 0.95), rgba(12, 42, 49, 0.95));
+      border: 1px solid rgba(94, 234, 212, 0.24);
+      display: inline-block;
+      min-width: 180px;
+      padding: 10px 12px;
+      margin-left: 6px;
+      border-radius: 8px;
+      box-shadow: inset 0 1px rgba(255, 255, 255, 0.025), 0 10px 28px rgba(45, 212, 191, 0.06);
+      letter-spacing: 1px;
+    }
+
+    .format-info {
+      margin: 10px 0 0;
+      color: #7da6bc;
+      font-size: 13px;
+      border-left: 3px solid #38bdf8;
+      padding: 6px 10px;
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .flowchart {
+      margin-top: 22px;
+      padding: 18px;
+      border: 1px solid rgba(94, 234, 212, 0.12);
+      border-radius: 10px;
+      background: rgba(6, 15, 28, 0.68);
+      overflow-x: auto;
+    }
+
+    .flowchart h2 {
+      margin: 0 0 16px;
+      color: #67e8f9;
+      font-size: 16px;
+      letter-spacing: 1px;
+    }
+
+    .flow-track {
+      display: grid;
+      grid-template-columns: 1fr;
+      align-items: stretch;
+      gap: 12px;
+      min-width: 0;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 4px 2px;
+    }
+
+    .flow-node {
+      width: 100%;
+      min-height: 96px;
+      box-sizing: border-box;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 10px;
+      border: 1px solid #31586a;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #0d2032, #091521);
+      color: #dffaf4;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .flow-node strong {
+      display: block;
+      color: #72f1b8;
+      font-size: 16px;
+      margin-bottom: 5px;
+    }
+
+    .flow-node.start {
+      border-style: dashed;
+      border-color: #818cf8;
+    }
+
+    .flow-node.result {
+      border-color: #72f1b8;
+      background: linear-gradient(145deg, #12372f, #091521);
+    }
+
+    .flow-node.xor {
+      width: 96px;
+      min-height: 76px;
+      justify-self: center;
+      border-radius: 50%;
+      border-color: #38bdf8;
+      color: #67e8f9;
+    }
+
+    .flow-node.decision {
+      width: 180px;
+      min-height: 106px;
+      justify-self: center;
+      transform: rotate(45deg);
+      border-radius: 8px;
+      border-color: #818cf8;
+      background: linear-gradient(145deg, #172846, #0b1527);
+    }
+
+    .flow-node.decision div {
+      transform: rotate(-45deg);
+    }
+
+    .flow-node.decision strong {
+      color: #a5b4fc;
+    }
+
+    .flow-label {
+      color: #72f1b8;
+      font-size: 12px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .flow-arrow {
+      width: 2px;
+      height: 34px;
+      margin: 0 auto;
+      grid-column: 1 / -1;
+      background: linear-gradient(90deg, #38bdf8, #2dd4bf);
+      position: relative;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.25);
+    }
+
+    .flow-arrow::after {
+      content: "";
+      position: absolute;
+      left: -4px;
+      bottom: -1px;
+      border-top: 7px solid #2dd4bf;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+    }
+
+    .flow-loop {
+      margin-top: 12px;
+      color: #7da6bc;
+      font-size: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .student-info {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <section class="student-info" aria-label="Data diri">
+      <div><strong>Nama</strong>Oktavianus Landri Tukan</div>
+      <div><strong>NIM</strong>524012002</div>
+      <div><strong>Mata Kuliah</strong>Kriptografi</div>
+    </section>
+    <h1>Kalkulator Cipher Block Chaining</h1>
+    <p>Fungsi blok: <strong>C = (P XOR C sebelumnya) XOR Kunci</strong></p>
+
+    <div class="grid">
+      <label>
+        Pilih Soal
+        <select id="preset">
+          <option value="biner">Soal 1 - Biner 4-bit</option>
+          <option value="hex">Soal 2 - Heksadesimal 2 digit</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="grid">
+      <label>
+        Plaintext / Ciphertext
+        <input id="data" value="1100101111001010" maxlength="100" spellcheck="false">
+      </label>
+      <label>
+        IV
+        <input id="iv" value="1010" maxlength="4" spellcheck="false">
+      </label>
+      <label>
+        Kunci
+        <input id="key" value="1100" maxlength="4" spellcheck="false">
+      </label>
+    </div>
+    <p id="formatInfo" class="format-info">Format Soal 1: blok biner 4 digit, contoh 1100 1011 1100 1010.</p>
+
+    <div class="actions">
+      <button id="encrypt" type="button">Enkripsi CBC</button>
+      <button id="decrypt" type="button">Deskripsi CBC</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+
+    <div id="message" role="alert"></div>
+    <div>Hasil: <span id="result">-</span></div>
+    <div class="flowchart">
+      <h2>FLOWCHART PROSES CBC</h2>
+      <div id="flowchart">
+        <div class="flow-track">
+          <div class="flow-node start"><div><strong>Mulai</strong></div></div>
+          <span class="flow-arrow"></span>
+          <div class="flow-node"><div><strong>Input Plaintext</strong></div></div>
+          <span class="flow-arrow"></span>
+          <div class="flow-node"><div><strong>Bagi Plaintext</strong>Menjadi blok 4 bit atau 2 digit</div></div>
+          <span class="flow-arrow"></span>
+          <div class="flow-node decision"><div><strong>Blok pertama atau belum?</strong></div></div>
+          <div class="flow-label">Tidak → ambil blok berikutnya</div>
+          <span class="flow-arrow"></span>
+          <div class="flow-node"><div><strong>Proses blok</strong>XOR IV / cipher sebelumnya dan kunci</div></div>
+          <span class="flow-arrow"></span>
+          <div class="flow-node decision"><div><strong>Semua blok sudah diproses?</strong></div></div>
+          <div class="flow-label">Tidak → kembali proses blok berikutnya</div>
+          <span class="flow-arrow"></span>
+          <div class="flow-node result"><div><strong>Selesai</strong>Hasil CBC</div></div>
+        </div>
+        <div class="flow-loop">Alur berulang untuk setiap blok. Cipher blok saat ini menjadi masukan blok berikutnya.</div>
+      </div>
+    </div>
+    <div id="steps"></div>
+  </main>
+
+  <script>
+    const dataInput = document.querySelector("#data");
+    const ivInput = document.querySelector("#iv");
+    const keyInput = document.querySelector("#key");
+    const presetInput = document.querySelector("#preset");
+    const message = document.querySelector("#message");
+    const result = document.querySelector("#result");
+    const steps = document.querySelector("#steps");
+    const formatInfo = document.querySelector("#formatInfo");
+    const flowchart = document.querySelector("#flowchart");
+
+    function currentMode() {
+      return presetInput.value;
+    }
+
+    function xorHex(a, b) {
+      const value = (parseInt(a, 16) ^ parseInt(b, 16)).toString(16).toUpperCase();
+      return value.padStart(2, "0");
+    }
+
+    function xorBinary(a, b) {
+      return [...a].map((bit, i) => bit === b[i] ? "0" : "1").join("");
+    }
+
+    function xorValues(a, b) {
+      return currentMode() === "hex" ? xorHex(a, b) : xorBinary(a, b);
+    }
+
+    function normalizeHex(value) {
+      return value.replace(/\s+/g, "").toUpperCase();
+    }
+
+    function formatHexBlocks(blocks) {
+      return blocks.join(" ");
+    }
+
+    function renderFlowchart(mode, operation, blocks) {
+      const arrow = '<span class="flow-arrow" aria-label="menuju"></span>';
+      const inputLabel = operation === "encrypt" ? "Plaintext" : "Ciphertext";
+      const outputLabel = operation === "encrypt" ? "Ciphertext" : "Plaintext";
+      const chain = [
+        '<div class="flow-node start"><div><strong>Mulai</strong></div></div>',
+        arrow,
+        '<div class="flow-node"><div><strong>Input ' + inputLabel + '</strong>' +
+          (operation === "encrypt" ? dataInput.value : dataInput.value) + '</div></div>',
+        arrow,
+        '<div class="flow-node"><div><strong>Bagi ' + inputLabel + '</strong>' +
+          'Menjadi blok ' + (currentMode() === "hex" ? "2 digit" : "4 bit") + '</div></div>',
+        arrow,
+        '<div class="flow-node decision"><div><strong>Blok pertama atau belum?</strong></div></div>',
+        '<div class="flow-label">Tidak → ambil blok berikutnya</div>',
+        arrow,
+        '<div class="flow-node"><div><strong>Proses blok</strong>' +
+          'XOR blok dengan IV / ciphertext sebelumnya,<br>kemudian XOR dengan kunci</div></div>',
+        arrow,
+        '<div class="flow-node decision"><div><strong>Semua blok sudah diproses?</strong></div></div>',
+        '<div class="flow-label">Tidak → kembali ke proses blok berikutnya</div>',
+        arrow,
+        '<div class="flow-node result"><div><strong>Selesai</strong>' +
+          outputLabel + ': ' + blocks.map(block => block.output).join(" ") +
+          '</div></div>'
+      ];
+
+      flowchart.innerHTML =
+        '<div class="flow-track">' + chain.join("") + '</div>' +
+        '<div class="flow-loop">' +
+        (operation === "encrypt"
+          ? "Output Cipher blok digunakan sebagai masukan untuk blok plaintext berikutnya."
+          : "Cipher blok saat ini dibuka XOR kunci lalu dikombinasikan dengan Cipher blok sebelumnya.") +
+        '</div>';
+    }
+
+    function resetFlowchart() {
+      flowchart.innerHTML =
+        '<div class="flow-track">' +
+          '<div class="flow-node start"><div><strong>Mulai</strong></div></div>' +
+          '<span class="flow-arrow"></span>' +
+          '<div class="flow-node"><div><strong>Input Plaintext</strong></div></div>' +
+          '<span class="flow-arrow"></span>' +
+          '<div class="flow-node"><div><strong>Bagi Plaintext</strong>Menjadi blok 4 bit atau 2 digit</div></div>' +
+          '<span class="flow-arrow"></span>' +
+          '<div class="flow-node decision"><div><strong>Blok pertama atau belum?</strong></div></div>' +
+          '<div class="flow-label">Tidak → ambil blok berikutnya</div>' +
+          '<span class="flow-arrow"></span>' +
+          '<div class="flow-node"><div><strong>Proses blok</strong>XOR IV / cipher sebelumnya dan kunci</div></div>' +
+          '<span class="flow-arrow"></span>' +
+          '<div class="flow-node decision"><div><strong>Semua blok sudah diproses?</strong></div></div>' +
+          '<div class="flow-label">Tidak → kembali proses blok berikutnya</div>' +
+          '<span class="flow-arrow"></span>' +
+          '<div class="flow-node result"><div><strong>Selesai</strong>Hasil CBC</div></div>' +
+        '</div>' +
+        '<div class="flow-loop">Alur berulang untuk setiap blok. Cipher blok saat ini menjadi masukan blok berikutnya.</div>';
+    }
+
+    function validateValues(value, iv, key, name) {
+      if (currentMode() === "hex") {
+        const normalized = normalizeHex(value);
+        if (!/^[0-9A-Fa-f]+$/.test(normalized)) {
+          throw new Error(`${name} harus berupa heksadesimal (0-9, A-F).`);
+        }
+        if (normalized.length % 2 !== 0) {
+          throw new Error(`${name} harus terdiri dari blok heksadesimal 2 digit.`);
+        }
+        if (!/^[0-9A-Fa-f]{2}$/.test(iv)) {
+          throw new Error("IV harus tepat 2 digit heksadesimal.");
+        }
+        if (!/^[0-9A-Fa-f]{2}$/.test(key)) {
+          throw new Error("Kunci harus tepat 2 digit heksadesimal.");
+        }
+      } else {
+        if (!/^[01]+$/.test(value)) {
+          throw new Error(`${name} harus berupa angka biner 0 dan 1.`);
+        }
+        if (value.length % 4 !== 0) {
+          throw new Error(`${name} harus terdiri dari blok 4-bit.`);
+        }
+        if (!/^[01]{4}$/.test(iv)) {
+          throw new Error("IV harus tepat 4 bit.");
+        }
+        if (!/^[01]{4}$/.test(key)) {
+          throw new Error("Kunci harus tepat 4 bit.");
+        }
+      }
+    }
+
+    function splitBlocks(value) {
+      const size = currentMode() === "hex" ? 2 : 4;
+      return value.match(new RegExp(`.{1,${size}}`, "g")) || [];
+    }
+
+    function renderRows(rows, headers) {
+      const table = document.createElement("table");
+      const head = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+
+      headers.forEach(header => {
+        const th = document.createElement("th");
+        th.textContent = header;
+        headerRow.appendChild(th);
+      });
+      head.appendChild(headerRow);
+      table.appendChild(head);
+
+      const body = document.createElement("tbody");
+      rows.forEach(row => {
+        const tr = document.createElement("tr");
+        row.forEach(value => {
+          const td = document.createElement("td");
+          td.textContent = value;
+          tr.appendChild(td);
+        });
+        body.appendChild(tr);
+      });
+      table.appendChild(body);
+      steps.replaceChildren(table);
+    }
+
+    function encrypt() {
+      try {
+        const plaintext = currentMode() === "hex"
+          ? normalizeHex(dataInput.value.trim())
+          : dataInput.value.trim();
+        const iv = currentMode() === "hex"
+          ? ivInput.value.trim().toUpperCase()
+          : ivInput.value.trim();
+        const key = currentMode() === "hex"
+          ? keyInput.value.trim().toUpperCase()
+          : keyInput.value.trim();
+        validateValues(plaintext, iv, key, "Plaintext");
+
+        const cipherBlocks = [];
+        const rows = [];
+        let previous = iv;
+
+        splitBlocks(plaintext).forEach((plainBlock, i) => {
+          const xored = xorValues(plainBlock, previous);
+          const cipherBlock = xorValues(xored, key);
+          cipherBlocks.push(cipherBlock);
+          rows.push([i + 1, plainBlock, previous, xored, key, cipherBlock]);
+          previous = cipherBlock;
+        });
+
+        result.textContent = currentMode() === "hex"
+          ? formatHexBlocks(cipherBlocks)
+          : cipherBlocks.join("");
+        renderFlowchart(
+          "encrypt",
+          "encrypt",
+          rows.map(row => ({
+            input: row[1],
+            previous: row[2],
+            xored: row[3],
+            key: row[4],
+            output: row[5]
+          }))
+        );
+        renderRows(rows, ["Blok", "P", "C sebelumnya / IV", "P XOR C", "Kunci", "C = (P XOR C) XOR K"]);
+        message.textContent = "";
+      } catch (error) {
+        showError(error.message);
+      }
+    }
+
+    function decrypt() {
+      try {
+        const ciphertext = currentMode() === "hex"
+          ? normalizeHex(dataInput.value.trim())
+          : dataInput.value.trim();
+        const iv = currentMode() === "hex"
+          ? ivInput.value.trim().toUpperCase()
+          : ivInput.value.trim();
+        const key = currentMode() === "hex"
+          ? keyInput.value.trim().toUpperCase()
+          : keyInput.value.trim();
+        validateValues(ciphertext, iv, key, "Ciphertext");
+
+        const plainBlocks = [];
+        const rows = [];
+        let previous = iv;
+
+        splitBlocks(ciphertext).forEach((cipherBlock, i) => {
+          const xored = xorValues(cipherBlock, key);
+          const plainBlock = xorValues(xored, previous);
+          plainBlocks.push(plainBlock);
+          rows.push([i + 1, cipherBlock, key, xored, previous, plainBlock]);
+          previous = cipherBlock;
+        });
+
+        result.textContent = currentMode() === "hex"
+          ? formatHexBlocks(plainBlocks)
+          : plainBlocks.join("");
+        renderFlowchart(
+          "decrypt",
+          "decrypt",
+          rows.map(row => ({
+            input: row[1],
+            previous: row[4],
+            xored: row[3],
+            key: row[2],
+            output: row[5]
+          }))
+        );
+        renderRows(rows, ["Blok", "C", "Kunci", "D(C) = C XOR K", "C sebelumnya / IV", "P = D(C) XOR C sebelumnya"]);
+        message.textContent = "";
+      } catch (error) {
+        showError(error.message);
+      }
+    }
+
+    function showError(text) {
+      message.textContent = text;
+      result.textContent = "-";
+      steps.replaceChildren();
+      resetFlowchart();
+    }
+
+    document.querySelector("#encrypt").addEventListener("click", encrypt);
+    document.querySelector("#decrypt").addEventListener("click", decrypt);
+    presetInput.addEventListener("change", () => {
+      if (currentMode() === "hex") {
+        dataInput.value = "72 8A 6B";
+        ivInput.value = "16";
+        keyInput.value = "3F";
+        dataInput.placeholder = "Contoh: 72 8A 6B";
+        ivInput.placeholder = "Contoh: 16";
+        keyInput.placeholder = "Contoh: 3F";
+        formatInfo.textContent = "Format Soal 2: heksadesimal, setiap blok terdiri dari 2 digit, contoh 72 8A 6B.";
+      } else {
+        dataInput.value = "1100101111001010";
+        ivInput.value = "1010";
+        keyInput.value = "1100";
+        dataInput.placeholder = "Contoh: 1100 1011";
+        ivInput.placeholder = "Contoh: 1010";
+        keyInput.placeholder = "Contoh: 1100";
+        formatInfo.textContent = "Format Soal 1: blok biner 4 digit, contoh 1100 1011 1100 1010.";
+      }
+      result.textContent = "-";
+      message.textContent = "";
+      steps.replaceChildren();
+      resetFlowchart();
+    });
+
+    document.querySelector("#reset").addEventListener("click", () => {
+      presetInput.value = "biner";
+      dataInput.value = "1100101111001010";
+      ivInput.value = "1010";
+      keyInput.value = "1100";
+      dataInput.placeholder = "Contoh: 1100 1011";
+      ivInput.placeholder = "Contoh: 1010";
+      keyInput.placeholder = "Contoh: 1100";
+      formatInfo.textContent = "Format Soal 1: blok biner 4 digit, contoh 1100 1011 1100 1010.";
+      result.textContent = "-";
+      message.textContent = "";
+      steps.replaceChildren();
+      resetFlowchart();
+    });
+  </script>
+</body>
+</html>
